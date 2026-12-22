@@ -15,7 +15,9 @@ The tool allows users to:
 ## Installation
 
 git clone https://github.com/mnielLab/TCRdenoise-1.0
+
 cd TCRdenoise-1.0
+
 pip install -r requirements.txt
 
 **Requirements:**
@@ -32,6 +34,8 @@ The tool requires three input files:
 
 A CSV file containing the TCRs to be clustered.
 
+Will be returned with the clustering results and binary labels for denoising (pred. binder = 1, pred. noise = 0 ) 
+
 Example:
 
 | name | validation |
@@ -43,8 +47,7 @@ Example:
 
 **Requirements:**
 - Each TCR must have a unique identifier.
-- TCR identifiers cannot be missing or empty.
-- Identifiers must not contain leading or trailing whitespace, tabs, or newline characters.
+- The TCR ID column cannot be missing or empty.
 - If provided, the validation column must contain binary values (0 or 1).
 
 ### 2. Distance matrices (`--matrix1`, `--matrix2`)
@@ -53,13 +56,19 @@ Two precomputed distance matrices are required.
 
 For example, these could represent distances calculated using TCRbase and TCRdist3.
 
-Example:
+### Example distance matrix
 
-| | TCR_001 | TCR_002 | TCR_003 |
-|---|---|---|---|
-| TCR_001 | 0 | 12 | 25 |
-| TCR_002 | 12 | 0 | 18 |
-| TCR_003 | 25 | 18 | 0 |
+The distance matrices should be square and symmetric, with values normalized between 0 and 1 and zeros on the diagonal.
+
+| | TCR_001 | TCR_002 | TCR_003 | background_001 | background_002 | background_003 |
+|---|---|---|---|---|---|---|
+| **TCR_001** | 0.00 | 0.23 | 0.67 | 0.81 | 0.42 | 0.95 |
+| **TCR_002** | 0.23 | 0.00 | 0.38 | 0.74 | 0.56 | 0.89 |
+| **TCR_003** | 0.67 | 0.38 | 0.00 | 0.91 | 0.63 | 0.77 |
+| **background_001** | 0.81 | 0.74 | 0.91 | 0.00 | 0.35 | 0.58 |
+| **background_002** | 0.42 | 0.56 | 0.63 | 0.35 | 0.00 | 0.46 |
+| **background_003** | 0.95 | 0.89 | 0.77 | 0.58 | 0.46 | 0.00 |
+
 
 **Requirements:**
 - Matrices must be square.
@@ -68,7 +77,7 @@ Example:
 - Distances must be nonnegative.
 - Diagonal values must be zero.
 - Matrices must be symmetric.
-- The two matrices must contain matching TCR identifiers.
+- The two matrices must contain matching TCR IDs.
 
 **Important:** The order of TCR identifiers must be consistent with the corresponding distance values.
 
@@ -88,7 +97,7 @@ Replace `clustering.py` with the actual script name.
 | `-m1`, `--matrix1` | Yes | First distance matrix | |
 | `-m2`, `--matrix2` | Yes | Second distance matrix | |
 | `-o`, `--output_path` | Yes | Output path for clustered dataset | |
-| `-id`, `--tcr_id` | Yes | Column containing unique TCR identifiers | |
+| `-id`, `--tcr_id` | Yes | Column containing unique TCR IDs | |
 | `-v`, `--validation` | No | Column containing binary validation labels | None |
 | `-bg`, `--background_pre` | No | Prefix identifying background TCRs | None |
 | `-f`, `--figures` | No | Generate clustering figures | False |
@@ -111,25 +120,17 @@ This example:
 
 The tool generates a clustered TCR dataset at the specified output path.
 
-When `--figures` is enabled, additional visualizations are generated, including:
+This is the --input file with additional columns:
+- "consensus" intersection of the two clustering solutions for each matrix (Binary)
+- "matrix1" binary labels for matrix1's clustering solution 
+- "matrix2" binary labels for matrix2's clustering solution 
+- "matrix1_cluster_id" cluster labels for matrix1's clustering solution (-1 is pseudo cluster / pred noise ) 
+- "matrix2_cluster_id" cluster labels for matrix2's clustering solution (-1 is pseudo cluster / pred noise ) 
+
+When `--figures` is enabled, visualizations are generated, including:
 - Silhouette score visualization.
 - Graph representation of the final clustering.
-
-## Input validation
-
-The tool checks input data to prevent common errors.
-
-Examples include:
-- Missing input files.
-- Missing required columns.
-- Duplicate TCR identifiers.
-- Missing TCR identifiers.
-- Invalid whitespace or newline characters in identifiers.
-- Invalid binary validation labels.
-- Incorrectly formatted distance matrices.
-- Mismatched TCR identifiers between distance matrices.
-
-If invalid input is detected, the tool stops and provides an error message describing the problem.
+- Venn diagram of consensus clustering
 
 ## Help
 
