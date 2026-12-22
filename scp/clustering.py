@@ -353,15 +353,15 @@ def build_annotation_table(df, TCRbase_column, TCRdist_column, identifier):
     return df
 
 VENN_REGIONS_cluster = {
-    "10": {"TCRdist": True,  "TCRbase": False},
-    "01": {"TCRdist": False, "TCRbase": True},
-    "11": {"TCRdist": True,  "TCRbase": True},
+    "10": {"matrix2": True,  "matrix1": False},
+    "01": {"matrix2": False, "matrix1": True},
+    "11": {"matrix2": True,  "matrix1": True},
 }
 
 VENN_REGIONS_singleton = {
-    "10": {"TCRdist": False,   "TCRbase": True},
-    "01": {"TCRdist": True,    "TCRbase": False},
-    "11": {"TCRdist": False,   "TCRbase": False},
+    "10": {"matrix2": False,   "matrix1": True},
+    "01": {"matrix2": True,    "matrix1": False},
+    "11": {"matrix2": False,   "matrix1": False},
 }
 
 def plot_venn_generic(df, region_definitions, title, filename, output):
@@ -525,7 +525,7 @@ def validate_input(df, args):
                 f"Validation column '{args.validation}' not found."
             )
 
-        if not df[args.validation].isin([0, 1]).all():
+        if not df[args.validation].isin([0, 1, -1]).all():
             raise ValueError(
                 "Validation column must contain only 0 and 1."
             )
@@ -556,7 +556,7 @@ def main():
     background_prefix = args.background_pre
     peptide = args.input.stem.split("_")[0] # For naming outputs should be epitope name
     information = []
-    method_cols = ["TCRbase", "TCRdist"]
+    method_cols = ["matrix1", "matrix2"]
 
     if args.thresholds > 1000:
         warnings.warn(
@@ -590,15 +590,17 @@ def main():
 
 
     # Load original dataframe
-    df = pd.read_csv(args.input, index_col=identifier)
+    df = pd.read_csv(args.input)
     validate_input(df, args)
-
+    df = df.set_index(identifier)
 
     ##############################################
     # TCRbase
     ##############################################
 
     base_distances, ids1 = load_matrix(args.matrix1)
+    print("Matrix type:", type(base_distances))
+    print("Matrix shape:", base_distances.shape)
     validate_matrix(base_distances, ids1, args.matrix1)
 
     # Scale the distance matrix to 0-1 range
@@ -615,7 +617,7 @@ def main():
     ##############################################
 
     dist_distances, ids2 = load_matrix(args.matrix2)
-    validate_matrix(base_distances, ids1, args.matrix2)
+    validate_matrix(dist_distances, ids2, args.matrix2)
 
     #scaling values
     global_min = dist_distances.min()
@@ -659,12 +661,15 @@ def main():
     # Filter background sequences, so they don't interfere witht the clustering.
     dist_distances = dist_distances.loc[df.index, df.index]
     base_distances = base_distances.loc[df.index, df.index]
+    if background_prefix: 
+        mask_base = ~base_distances.index.str.startswith(background_prefix) 
+        base_distances_filtered = base_distances.loc[mask_base, mask_base] 
 
-    mask_base = ~base_distances.index.str.startswith(background_prefix) 
-    base_distances_filtered = base_distances.loc[mask_base, mask_base] 
-
-    mask_dist = ~dist_distances.index.str.startswith(background_prefix) 
-    dist_distances_filtered = dist_distances.loc[mask_dist, mask_dist] 
+        mask_dist = ~dist_distances.index.str.startswith(background_prefix)
+        dist_distances_filtered = dist_distances.loc[mask_dist, mask_dist] 
+    else: 
+        base_distances_filtered = base_distances
+        dist_distances_filtered = dist_distances
 
     filtered_index_base = base_distances_filtered.index 
     filtered_index_dist = dist_distances_filtered.index 
@@ -912,24 +917,24 @@ def main():
     if args.figures:
         if has_val_col:
             #TCRbase figures:
-            g = get_graph(b_df_final, base_distances_filtered, b_best_silhoutte_solution['b_threshold'], cluster_col="TCRbase_cluster_id",validation_col=val)
-            plot_graph(g, output_graph, f"{peptide}_base", b_best_silhoutte_solution['b_threshold'], b_size95,  cluster_col="TCRbase_cluster_id", validation=val, df_final=b_df_final, prefix=background_prefix if background_prefix else None)
+            g = get_graph(b_df_final, base_distances_filtered, b_best_silhoutte_solution['b_threshold'], cluster_col="matrix1_cluster_id",validation_col=val)
+            plot_graph(g, output_graph, f"{peptide}_base", b_best_silhoutte_solution['b_threshold'], b_size95,  cluster_col="matrix1_cluster_id", validation=val, df_final=b_df_final, prefix=background_prefix if background_prefix else None)
             pearson_r = np.corrcoef(information_df['b_silhouette'], information_df['b_mcc'])[0,1]
             plot_metrics(threshold_information=information_df, threshold="b_threshold", silhouette="b_silhouette", accumulation="b_singleton_size", input_stem=f"{peptide}_base", output_dir=output_plots, mcc="b_mcc", pearson_r=pearson_r) #, pearson_rOP=pearson_rOP
             #TCRdist3 figures:
-            g = get_graph(d_df_final, dist_distances_filtered, d_best_silhoutte_solution['d_threshold'], cluster_col="TCRdist_cluster_id", validation_col=val)
-            plot_graph(g, output_graph, f"{peptide}_dist", d_best_silhoutte_solution['d_threshold'], d_size95, cluster_col="TCRdist_cluster_id", validation=val, df_final=d_df_final, prefix=background_prefix if background_prefix else None)
+            g = get_graph(d_df_final, dist_distances_filtered, d_best_silhoutte_solution['d_threshold'], cluster_col="matrix2_cluster_id", validation_col=val)
+            plot_graph(g, output_graph, f"{peptide}_dist", d_best_silhoutte_solution['d_threshold'], d_size95, cluster_col="matrix2_cluster_id", validation=val, df_final=d_df_final, prefix=background_prefix if background_prefix else None)
             pearson_r = np.corrcoef(information_df['d_silhouette'], information_df['d_mcc'])[0,1]
             plot_metrics(threshold_information=information_df, threshold="d_threshold",  silhouette="d_silhouette", accumulation="d_singleton_size", input_stem=f"{peptide}_dist", output_dir=output_plots, mcc="d_mcc", pearson_r=pearson_r) #, pearson_rOP=pearson_rOP
         
         else:
             #TCRbase figures:
-            g = get_graph(b_df_final, base_distances_filtered, b_best_silhoutte_solution['b_threshold'], cluster_col="TCRbase_cluster_id")
-            plot_graph(g, output_graph, f"{peptide}_base", b_best_silhoutte_solution['b_threshold'], b_size95, cluster_col="TCRbase_cluster_id", df_final=b_df_final, prefix=background_prefix if background_prefix else None)
+            g = get_graph(b_df_final, base_distances_filtered, b_best_silhoutte_solution['b_threshold'], cluster_col="matrix1_cluster_id")
+            plot_graph(g, output_graph, f"{peptide}_base", b_best_silhoutte_solution['b_threshold'], b_size95, cluster_col="matrix1_cluster_id", df_final=b_df_final, prefix=background_prefix if background_prefix else None)
             plot_metrics(information_df, "b_threshold", "b_silhouette", "b_singleton_size", f"{peptide}_base", output_plots)
             #TCRdist3 figures:
-            g = get_graph(d_df_final, dist_distances_filtered, d_best_silhoutte_solution['d_threshold'], cluster_col="TCRdist_cluster_id")
-            plot_graph(g, output_graph, f"{peptide}_dist", d_best_silhoutte_solution['d_threshold'], d_size95, cluster_col="TCRdist_cluster_id", df_final=d_df_final, prefix=background_prefix if background_prefix else None)
+            g = get_graph(d_df_final, dist_distances_filtered, d_best_silhoutte_solution['d_threshold'], cluster_col="matrix2_cluster_id")
+            plot_graph(g, output_graph, f"{peptide}_dist", d_best_silhoutte_solution['d_threshold'], d_size95, cluster_col="matrix2_cluster_id", df_final=d_df_final, prefix=background_prefix if background_prefix else None)
             plot_metrics(information_df, "d_threshold", "d_silhouette", "d_singleton_size", f"{peptide}_dist", output_plots)
 
     # Merging the two clustering solutions into one dataframe
