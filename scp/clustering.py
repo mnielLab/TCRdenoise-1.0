@@ -918,24 +918,24 @@ def main():
         if has_val_col:
             #TCRbase figures:
             g = get_graph(b_df_final, base_distances_filtered, b_best_silhoutte_solution['b_threshold'], cluster_col="matrix1_cluster_id",validation_col=val)
-            plot_graph(g, output_graph, f"{peptide}_base", b_best_silhoutte_solution['b_threshold'], b_size95,  cluster_col="matrix1_cluster_id", validation=val, df_final=b_df_final, prefix=background_prefix if background_prefix else None)
+            plot_graph(g, output_graph, f"{peptide}_matrix1", b_best_silhoutte_solution['b_threshold'], b_size95,  cluster_col="matrix1_cluster_id", validation=val, df_final=b_df_final, prefix=background_prefix if background_prefix else None)
             pearson_r = np.corrcoef(information_df['b_silhouette'], information_df['b_mcc'])[0,1]
-            plot_metrics(threshold_information=information_df, threshold="b_threshold", silhouette="b_silhouette", accumulation="b_singleton_size", input_stem=f"{peptide}_base", output_dir=output_plots, mcc="b_mcc", pearson_r=pearson_r) #, pearson_rOP=pearson_rOP
+            plot_metrics(threshold_information=information_df, threshold="b_threshold", silhouette="b_silhouette", accumulation="b_singleton_size", input_stem=f"{peptide}_matrix1", output_dir=output_plots, mcc="b_mcc", pearson_r=pearson_r) #, pearson_rOP=pearson_rOP
             #TCRdist3 figures:
             g = get_graph(d_df_final, dist_distances_filtered, d_best_silhoutte_solution['d_threshold'], cluster_col="matrix2_cluster_id", validation_col=val)
-            plot_graph(g, output_graph, f"{peptide}_dist", d_best_silhoutte_solution['d_threshold'], d_size95, cluster_col="matrix2_cluster_id", validation=val, df_final=d_df_final, prefix=background_prefix if background_prefix else None)
+            plot_graph(g, output_graph, f"{peptide}_matrix2", d_best_silhoutte_solution['d_threshold'], d_size95, cluster_col="matrix2_cluster_id", validation=val, df_final=d_df_final, prefix=background_prefix if background_prefix else None)
             pearson_r = np.corrcoef(information_df['d_silhouette'], information_df['d_mcc'])[0,1]
-            plot_metrics(threshold_information=information_df, threshold="d_threshold",  silhouette="d_silhouette", accumulation="d_singleton_size", input_stem=f"{peptide}_dist", output_dir=output_plots, mcc="d_mcc", pearson_r=pearson_r) #, pearson_rOP=pearson_rOP
+            plot_metrics(threshold_information=information_df, threshold="d_threshold",  silhouette="d_silhouette", accumulation="d_singleton_size", input_stem=f"{peptide}_matrix2", output_dir=output_plots, mcc="d_mcc", pearson_r=pearson_r) #, pearson_rOP=pearson_rOP
         
         else:
             #TCRbase figures:
             g = get_graph(b_df_final, base_distances_filtered, b_best_silhoutte_solution['b_threshold'], cluster_col="matrix1_cluster_id")
-            plot_graph(g, output_graph, f"{peptide}_base", b_best_silhoutte_solution['b_threshold'], b_size95, cluster_col="matrix1_cluster_id", df_final=b_df_final, prefix=background_prefix if background_prefix else None)
-            plot_metrics(information_df, "b_threshold", "b_silhouette", "b_singleton_size", f"{peptide}_base", output_plots)
+            plot_graph(g, output_graph, f"{peptide}_matrix1", b_best_silhoutte_solution['b_threshold'], b_size95, cluster_col="matrix1_cluster_id", df_final=b_df_final, prefix=background_prefix if background_prefix else None)
+            plot_metrics(information_df, "b_threshold", "b_silhouette", "b_singleton_size", f"{peptide}_matrix1", output_plots)
             #TCRdist3 figures:
             g = get_graph(d_df_final, dist_distances_filtered, d_best_silhoutte_solution['d_threshold'], cluster_col="matrix2_cluster_id")
-            plot_graph(g, output_graph, f"{peptide}_dist", d_best_silhoutte_solution['d_threshold'], d_size95, cluster_col="matrix2_cluster_id", df_final=d_df_final, prefix=background_prefix if background_prefix else None)
-            plot_metrics(information_df, "d_threshold", "d_silhouette", "d_singleton_size", f"{peptide}_dist", output_plots)
+            plot_graph(g, output_graph, f"{peptide}_matrix2", d_best_silhoutte_solution['d_threshold'], d_size95, cluster_col="matrix2_cluster_id", df_final=d_df_final, prefix=background_prefix if background_prefix else None)
+            plot_metrics(information_df, "d_threshold", "d_silhouette", "d_singleton_size", f"{peptide}_matrix2", output_plots)
 
     # Merging the two clustering solutions into one dataframe
     merged_df = b_df_final.merge(d_df_final[['matrix2_cluster_id']], left_index=True, right_index=True)
