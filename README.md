@@ -14,11 +14,9 @@ The tool allows users to:
 
 ## Installation
 
-Clone the repository:
-
-1. Download or clone this repository.
-2. Install the required Python dependencies.
-3. Run the clustering script from the command line.
+git clone https://github.com/mnielLab/TCRdenoise-1.0
+cd TCRdenoise-1.0
+pip install -r requirements.txt
 
 **Requirements:**
 - Python 3
