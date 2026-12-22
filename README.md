@@ -136,7 +136,7 @@ When `--figures` is enabled, visualizations are generated, including:
 
 To see all available command-line options, run:
 
-`python clustering.py --help`
+`python scp/clustering.py --help`
 
 ## Citation
 
