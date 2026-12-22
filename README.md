@@ -142,7 +142,7 @@ To see all available command-line options, run:
 
 If you use this tool in your research, please cite:
 
-[Add publication or repository citation when available.]
+https://www.biorxiv.org/content/10.64898/2026.09.03.749070v1.article-info
 
 ## Contact
 
