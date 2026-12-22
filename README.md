@@ -79,7 +79,7 @@ The distance matrices should be square and symmetric, with values normalized bet
 - Matrices must be symmetric.
 - The two matrices must contain matching TCR IDs.
 
-**Important:** The order of TCR identifiers must be consistent with the corresponding distance values.
+**Important:** The order of TCR IDs must be consistent with the corresponding distance values and the input file.
 
 ## Usage
 
